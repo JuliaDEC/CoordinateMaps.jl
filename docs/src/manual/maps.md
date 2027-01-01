@@ -44,8 +44,8 @@ data = at(map, 0.3)
 [J(map, data, q¹, 0.0) for q¹ in (1.0, 2.0, 3.0)]
 ```
 
-The results are static arrays, and a call with floating-point numbers of `Float32` or `Float64`
-allocates nothing.
+The result of `J` is a number, and the other results are static arrays. A call with floating-point
+numbers of `Float32` or `Float64` allocates nothing.
 
 ## Number types
 
