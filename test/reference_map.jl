@@ -99,10 +99,39 @@ end
             @test any(isnan, to_cartesian(map, q))
         end
     end
-    for map in (Cylindrical(), GFrame(frame_data(Float64, 1, 3)...)), f in FUNCTIONS
+end
 
-        @test_throws r"^DomainError with Inf" f(map, [1.0, 0.0, Inf])
+# The `sincos` of `BigFloat` gives `NaN` for an infinite angle, and no error.
+@testset "infinite and NaN angles, $T" for T in (Float32, Float64, BigFloat)
+    for map in (Cylindrical(), GFrame(frame_data(T, 1, 3)...)), f in FUNCTIONS
+
+        @test_throws r"^DomainError with Inf:\nthe angle ζ must be finite" f(map, T[1, 0, Inf])
+        @test_throws r"^DomainError with -Inf:\nthe angle ζ must be finite" f(map, T[1, 0, -Inf])
+        @test any(isnan, f(map, T[1, 0, NaN]))
     end
+    @test to_cartesian(StraightCylinder(T(3)), T[1, 0, Inf]) == [1, 0, Inf]
+end
+
+# An unsigned number has no negative: `-UInt8(1)` is 255.
+@testset "unsigned coordinates" begin
+    for map in all_maps(Float64)[2:end], f in FUNCTIONS
+
+        for q in (Real[UInt8(1), 0.0, 0.0], Real[UInt8(2), UInt8(1), 0.7], UInt8[3, 1, 2])
+            @test f(map, q) ≈ f(map, Float64.(q))
+        end
+    end
+end
+
+# `N` and `B` almost parallel. The inverse of `g♭` would lose the square of the condition number.
+@testset "inverse metric of an ill-conditioned frame, $T" for (T, δ) in (
+    (Float32, 2.0f0^-8), (Float64, 2.0^-20))
+    column(S, x...) = reshape(collect(S, x), 3, 1)
+    frame(S) = GFrame(S[0], column(S, 2, 0, 0), column(S, 1, 0, 0), column(S, 1, 0, δ), 1)
+    q = T[1 // 10, 1 // 5, 1]
+    F = DF(frame(BigFloat), big.(q))
+    κ = cond(Float64.(F))
+    @test κ > 1 / δ
+    @test g♯(frame(T), q)≈inv(F' * F) rtol=10 * κ * eps(T)
 end
 
 @testset "types, inference and allocations, $T" for T in (Float32, Float64)

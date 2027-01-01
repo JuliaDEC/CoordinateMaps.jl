@@ -2,7 +2,7 @@ using CoordinateMaps
 using CoordinateMaps: DF
 using GeometricBase: interface_violations
 using LinearAlgebra
-using OffsetArrays: OffsetVector
+using OffsetArrays: OffsetArray, OffsetVector
 using StaticArrays
 using Test
 import ForwardDiff
@@ -19,7 +19,19 @@ function CoordinateMaps.to_cartesian(::Faulty{:named}, (s, c), q¹, q²)
     (x = q¹ * c, y = -q¹ * s, z = q²)
 end
 CoordinateMaps.to_cartesian(::Faulty{:plane}, (s, c), q¹, q²) = SVector(q¹ * c, -q¹ * s)
+function CoordinateMaps.to_cartesian(::Faulty{:offset_vector}, (s, c), q¹, q²)
+    OffsetVector([q¹ * c, -q¹ * s, q²], -1)
+end
+CoordinateMaps.to_cartesian(::Faulty{:both}, (s, c), q¹, q²) = [q¹ * c, -q¹ * s, q²]
 CoordinateMaps.DF(::Faulty, data, q¹, q²) = DF(Cylindrical(), data, q¹, q²)
+function CoordinateMaps.DF(::Faulty{:offset_matrix}, data, q¹, q²)
+    OffsetArray(DF(Cylindrical(), data, q¹, q²), -1, -1)
+end
+function CoordinateMaps.DF(::Faulty{:named_tangents}, data, q¹, q²)
+    F = DF(Cylindrical(), data, q¹, q²)
+    return (t₁ = F[:, 1], t₂ = F[:, 2], t₃ = F[:, 3])
+end
+CoordinateMaps.DF(::Faulty{:both}, data, q¹, q²) = DF(Faulty{(3, -1.0)}(), data, q¹, q²)
 CoordinateMaps.DF(::Faulty{:matrix}, data, q¹, q²) = Matrix(DF(Cylindrical(), data, q¹, q²))
 CoordinateMaps.DF(::Faulty{:transpose}, data, q¹, q²) = DF(Cylindrical(), data, q¹, q²)'
 function CoordinateMaps.DF(::Faulty{:columns}, data, q¹, q²)
@@ -86,11 +98,16 @@ end
     q = points(Float64)[1:1]
     cases = [(:vector, :to_cartesian, "Vector"), (:tuple, :to_cartesian, "Tuple"),
         (:named, :to_cartesian, "@NamedTuple"), (:plane, :to_cartesian, "SVector{2"),
-        (:matrix, :DF, "Matrix"), (:columns, :DF, "SMatrix{3, 2"), (
-            :tangents, :DF, "Tuple")]
+        (:offset_vector, :to_cartesian, "OffsetVector"),
+        (:matrix, :DF, "Matrix"), (:columns, :DF, "SMatrix{3, 2"),
+        (:tangents, :DF, "Tuple"), (:named_tangents, :DF, "@NamedTuple"),
+        (:offset_matrix, :DF, "Offset")]
     for (fault, f, type) in cases
         violation = only(interface_violations(Faulty{fault}(), q))
         @test (violation.f, violation.kind) == (f, :type)
         @test occursin(type, violation.detail)
     end
+    # A wrong type does not stop the comparison with the derivative.
+    @test summary_of(interface_violations(Faulty{:both}(), q)) ==
+          [(:to_cartesian, :type), (:DF, :derivative)]
 end

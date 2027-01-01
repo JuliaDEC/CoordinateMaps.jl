@@ -96,3 +96,9 @@ function coordinates(q)
         throw(DimensionMismatch("a point has the 3 coordinates (q¹, q², ζ), not $(length(q))"))
     return q[1], q[2], q[3]
 end
+
+# The `sincos` of `BigFloat` gives `NaN` for an infinite angle, and no error. A `NaN` passes.
+function require_finite_angle(ζ)
+    isinf(ζ) && throw(DomainError(ζ, "the angle ζ must be finite"))
+    return nothing
+end

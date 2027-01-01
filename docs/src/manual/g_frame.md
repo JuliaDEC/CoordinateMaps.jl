@@ -65,13 +65,15 @@ The constructor tests the data. It refuses
 
 - a matrix of the wrong size, with a `DimensionMismatch`;
 - an even number of points, unequal steps, an entry that is not finite, numbers that are not real,
-  and data that are not periodic, with an `ArgumentError`.
+  dual numbers, an abstract element type such as `Real`, and data that are not periodic, with an
+  `ArgumentError`.
 
 The tolerance for the steps and for the periodicity is `cbrt(eps(T))^2`, which is about ``4·10^{-11}``
 in `Float64` and ``2·10^{-5}`` in `Float32`. For the periodicity it is relative to the largest entry of
 each matrix, so the unit of length plays no role. For the steps it is relative to ``1 + |ζ_j|``.
-Data from a file with 12 digits pass. Convert data of mixed precision to one type first, because the
-widest type sets the tolerance.
+Data from a file with 12 digits pass in `Float64`, and fail in `BigFloat`, whose tolerance is far
+smaller. Convert data of mixed precision to one type first, because the widest type sets the
+tolerance.
 
 ## The direction of a field period
 
@@ -107,11 +109,25 @@ largest_error(3) > 0.1, largest_error(5) < 1e-13
 ```
 
 Where the data of one or two field periods turn from ``y`` towards ``x``, use more points, or reflect
-the data: with the sign of ``y`` changed, they turn from ``x`` towards ``y``.
+the data: with the sign of ``y`` changed, they turn from ``x`` towards ``y``. The map then gives the
+reflected geometry. To get the original one back, change the sign of the second component of
+`to_cartesian` and of the second row of `DF`. The Jacobian `J` of the original map has the other
+sign, and `g♭` and `g♯` are the same. With the reflection, 3 points are enough for the curve above:
+
+```@example gframe
+S = Diagonal([1, -1, 1])
+ζ₃ = [(j - 1) * 2π / 6 for j in 1:3]
+reflected(f) = S * reduce(hcat, f.([ζ₃; ζ₃ .+ π]))
+mirror = GFrame(ζ₃, reflected(Y₀), reflected(M), reflected(C), 2)
+q = [0.2, 0.1, 1.0]
+norm(S * to_cartesian(mirror, q) - (Y₀(1.0) + 0.2M(1.0) + 0.1C(1.0))) < 1e-14, -J(mirror, q) > 0
+```
 
 ## Limits
 
-- The map is valid where its Jacobian keeps its sign. The constructor does not test it, because it does
-  not know the range of ``q^1`` and ``q^2``.
+- The map is valid where its Jacobian is not zero and keeps its sign. The constructor does not test it,
+  because it does not know the range of ``q^1`` and ``q^2``. It also accepts data whose Jacobian is zero
+  on the curve, such as a zero vector or two parallel vectors. Such a map is valid in no neighbourhood
+  of the curve.
 - Three vectors along a curve are data and not a construction: the package computes no frame from the
   curve alone.

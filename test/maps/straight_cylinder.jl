@@ -2,6 +2,7 @@ using CoordinateMaps
 using CoordinateMaps: to_cartesian, DF, J, g♭, g♯
 using LinearAlgebra
 using Test
+import ForwardDiff
 
 @testset "closed form, $T" for T in (Float32, Float64, BigFloat), L in (3, 7 // 10)
 
@@ -27,4 +28,7 @@ end
     @test StraightCylinder(3 // 2) === StraightCylinder(1.5)
     @test StraightCylinder(3.0f0) isa StraightCylinder{Float32}
     @test StraightCylinder(big"3.0") isa StraightCylinder{BigFloat}
+    for L in (ForwardDiff.Dual(3.0, 1.0), ForwardDiff.Dual(NaN, 1.0), 3.0 + 0.0im)
+        @test_throws r"^ArgumentError: the length of the cylinder must be a real number" StraightCylinder(L)
+    end
 end

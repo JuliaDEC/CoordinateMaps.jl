@@ -84,4 +84,4 @@ for two. With ``n`` samples per period, the interpolation is exact in the frame 
 | ``U`` has the period ``a``; ``J`` and ``g^♭`` have it too | proved above |
 | The data decide the direction for ``N_p ≥ 3``, and not for ``N_p ≤ 2`` | proved above |
 | Data of the other direction need ``2/N_p`` more harmonics | proved above; the tests measure it for one and two field periods |
-| The tolerance `cbrt(eps(T))^2` separates round-off from a fault | assumed; the tests accept data with 12 digits and refuse a shift of ``10^{-3}`` |
+| The tolerance `cbrt(eps(T))^2` separates round-off from a fault | assumed; the tests accept `Float64` data with 12 digits and refuse a shift of ``10^{-3}`` |

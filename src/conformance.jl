@@ -24,9 +24,10 @@ function map_violations_at(jacobian, map, x)
     F isa StaticMatrix{3, 3} || push!(found,
         (; f = :DF, kind = :type,
             detail = "the matrix at $x is a $(typeof(F)), not a static matrix of size (3, 3)"))
-    # Without the sizes of the contract there is no comparison.
-    y isa AbstractVector && length(y) == 3 && F isa AbstractMatrix && size(F) == (3, 3) ||
-        return found
+    # A wrong size, or a matrix whose indices do not start at 1, leaves nothing to compare.
+    comparable = y isa AbstractVector && length(y) == 3 &&
+                 F isa AbstractMatrix && axes(F) == (1:3, 1:3)
+    comparable || return found
 
     D = jacobian(x -> SVector{3}(to_cartesian(map, at(map, x[3]), x[1], x[2])), x)
     for i in 1:3

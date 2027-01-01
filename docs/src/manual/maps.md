@@ -9,12 +9,13 @@
 The page [Frames, Jacobians and metrics](../mathematics/frames.md) derives the Jacobians.
 
 - **The straight cylinder** is for problems in a periodic cylinder, such as a screw pinch. Its length
-  must be positive and finite.
+  must be positive and finite. It cannot be a dual number.
 - **The cylindrical map** is for a torus around the ``z`` axis. It has no options. At ``q^1 = 0`` its
   Jacobian is zero, and the coordinates are left-handed for ``q^1 < 0``.
 - **The G-frame** follows a closed curve, for a domain that is far from a circle around the ``z`` axis.
-  It is valid where its Jacobian does not change its sign, which is a neighbourhood of the curve.
-  [G-frames and their data](g_frame.md) describes its input.
+  It is valid where its Jacobian is not zero and keeps its sign. This holds in a neighbourhood of the
+  curve if the Jacobian is not zero on the curve. [G-frames and their data](g_frame.md) describes its
+  input.
 
 ## Functions
 

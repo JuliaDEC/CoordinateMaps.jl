@@ -21,13 +21,14 @@ The constructor throws
 
 - a `DimensionMismatch` if a matrix does not have the size `(3, nfp * n)`;
 - an `ArgumentError` if `nfp` is not positive, if `n` is even or zero, if the steps of the angles
-  are not equal to ``2π/(n\\,n_\\mathrm{fp})``, if an entry is not finite, if the data are not real, or if
-  the curve or a vector is not periodic. The tolerance is `cbrt(eps(T))^2`, about `4e-11` in
-  `Float64`: for the periodicity relative to the largest entry of each matrix, and for the steps
-  relative to `1 + abs(ζ[j])`.
+  are not equal to ``2π/(n\\,n_\\mathrm{fp})``, if an entry is not finite, if the data are not real
+  numbers of a concrete type, or if the curve or a vector is not periodic. The tolerance is
+  `cbrt(eps(T))^2`, about `4e-11` in `Float64`: for the periodicity relative to the largest entry of
+  each matrix, and for the steps relative to `1 + abs(ζ[j])`.
 
 `T` is the widest floating-point type of the data. Data of a lower precision miss the tolerance of a
-higher one, so convert mixed data to one type first. The map keeps no reference to the arrays.
+higher one, so convert mixed data to one type first. An array with an abstract element type, such as
+`Vector{Real}`, and dual numbers are refused. The map keeps no reference to the arrays.
 """
 struct GFrame{T <: AbstractFloat} <: AbstractReferenceMap
     nfp::Int
@@ -39,9 +40,11 @@ struct GFrame{T <: AbstractFloat} <: AbstractReferenceMap
 
     function GFrame(ζ::AbstractVector, axis::AbstractMatrix, N::AbstractMatrix,
             B::AbstractMatrix, nfp::Integer)
-        T = float(promote_type(eltype(ζ), eltype(axis), eltype(N), eltype(B)))
-        T <: AbstractFloat || throw(ArgumentError(
-            "the data of a G-frame must be real numbers with a common floating-point type, not $T"))
+        S = promote_type(eltype(ζ), eltype(axis), eltype(N), eltype(B))
+        # `float(Real)` is `Float64`, which would round the `BigFloat` entries of `Real` data.
+        isconcretetype(S) && S <: Real && float(S) <: AbstractFloat || throw(ArgumentError(
+            "the data of a G-frame must be real numbers with a common floating-point type, not $S"))
+        T = float(S)
         foreach(Base.require_one_based_indexing, (ζ, axis, N, B))
         nfp ≥ 1 ||
             throw(ArgumentError("the number of field periods must be positive, not $nfp"))
@@ -114,6 +117,7 @@ end
 
 # The columns X₀, N and B at `ζ`, and their derivatives.
 function at(map::GFrame{T}, ζ) where {T}
+    require_finite_angle(ζ)
     z = convert(promote_type(T, typeof(ζ)), ζ)
     U = map.mean * one(z)
     U′ = zero(U)

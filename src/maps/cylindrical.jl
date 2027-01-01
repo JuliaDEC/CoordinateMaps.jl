@@ -15,11 +15,15 @@ julia> CoordinateMaps.J(Cylindrical(), [2.0, 0.5, 0.0])
 """
 struct Cylindrical <: AbstractReferenceMap end
 
-at(::Cylindrical, ζ) = sincos(ζ)
+function at(::Cylindrical, ζ)
+    require_finite_angle(ζ)
+    return sincos(ζ)
+end
 
-to_cartesian(::Cylindrical, (s, c), q¹, q²) = SVector(q¹ * c, -q¹ * s, q²)
+# The sine and the cosine are negated, not `q¹`, because an unsigned `q¹` has no negative.
+to_cartesian(::Cylindrical, (s, c), q¹, q²) = SVector(q¹ * c, q¹ * -s, q²)
 
 function DF(::Cylindrical, (s, c), q¹, q²)
     R = promote_type(typeof(s), typeof(q¹), typeof(q²))
-    return SMatrix{3, 3, R}(c, -s, 0, 0, 0, 1, -q¹ * s, -q¹ * c, 0)
+    return SMatrix{3, 3, R}(c, -s, 0, 0, 0, 1, q¹ * -s, q¹ * -c, 0)
 end

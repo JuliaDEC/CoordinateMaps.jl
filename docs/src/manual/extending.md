@@ -25,8 +25,8 @@ The sine and the cosine depend on ``ζ`` alone, so `at` computes them:
 ```@example extending
 using CoordinateMaps, StaticArrays
 
-struct TwistedCylinder{T} <: AbstractReferenceMap
-    L::T
+struct TwistedCylinder{T <: AbstractFloat} <: AbstractReferenceMap
+    L::T        # not an integer, because `T(π)` needs a floating-point type
     m::Int
 end
 

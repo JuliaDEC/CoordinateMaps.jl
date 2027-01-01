@@ -107,8 +107,18 @@ end
     @test map isa GFrame{Float64}
     @test GFrame([0.0f0], [2.0; 0; 0;;], [1.0f0; 0; 0;;], [0; 0; -1;;], 1) isa
           GFrame{Float64}
-    @test GFrame(Real[ζ...], axis, N, B, Int8(nfp)) isa GFrame{Float64}
+    @test GFrame(ζ, axis, N, B, Int8(nfp)) isa GFrame{Float64}
     @test GFrame([0], [2; 0; 0;;], [1; 0; 0;;], [0; 0; -1;;], 1) isa GFrame{Float64}
+    # An abstract element type would hide the precision of an entry.
+    for S in (Real, AbstractFloat, Union{Float32, Float64}, Any, Union{Missing, Float64}),
+        i in 1:4
+
+        data = Any[ζ, axis, N, B]
+        data[i] = convert(AbstractArray{S}, data[i])
+        @test_throws r"^ArgumentError: the data of a G-frame must be real" GFrame(data..., nfp)
+    end
+    @test_throws r"^ArgumentError: the data of a G-frame must be real" GFrame(
+        fill("0", 5), fill("0", 3, 15), fill("0", 3, 15), fill("0", 3, 15), nfp)
     @test_throws r"^ArgumentError: the data of a G-frame must be real" GFrame(
         ζ, complex(axis), N, B, nfp)
     @test_throws r"^ArgumentError: the data of a G-frame must be real" GFrame(
