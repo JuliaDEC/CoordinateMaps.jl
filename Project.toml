@@ -1,0 +1,7 @@
+name = "CoordinateMaps"
+uuid = "d803eb95-d892-4155-b173-d5c1246f2c49"
+version = "0.1.0"
+authors = ["Michael Kraus"]
+
+[compat]
+julia = "1.12"

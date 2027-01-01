@@ -1,0 +1,9 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+CoordinateMaps = "d803eb95-d892-4155-b173-d5c1246f2c49"
+
+[sources]
+CoordinateMaps = {path = ".."}
+
+[compat]
+Documenter = "1"
