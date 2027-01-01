@@ -116,10 +116,26 @@ end
 @testset "unsigned coordinates" begin
     for map in all_maps(Float64)[2:end], f in FUNCTIONS
 
-        for q in (Real[UInt8(1), 0.0, 0.0], Real[UInt8(2), UInt8(1), 0.7], UInt8[3, 1, 2])
+        for q in (Real[UInt8(1), 0.0, 0.0], Real[UInt8(2), UInt8(1), 0.7],
+            UInt8[3, 1, 2], Real[UInt64(1), Int64(-1), 0.0])
             @test f(map, q) ≈ f(map, Float64.(q))
         end
     end
+end
+
+@testset "complex points use transpose, not adjoint" begin
+    qc = [1.1 + 0.1im, 0.2 - 0.05im, 0.7 + 0.03im]
+    for map in all_maps(Float64)
+        F = DF(map, qc)
+        @test g♭(map, qc) ≈ transpose(F) * F rtol=100 * eps()
+        @test g♯(map, qc) ≈ inv(F) * transpose(inv(F)) rtol=100 * eps()
+        @test g♯(map, qc) * g♭(map, qc) ≈ I atol=100 * eps()
+    end
+    # Complex-step differentiation of `g♭` requires the algebraic transpose.
+    h = 1e-20
+    cs = imag.(g♭(Cylindrical(), [1.1 + h * im, 0.2, 0.7])) ./ h
+    ad = ForwardDiff.derivative(r -> g♭(Cylindrical(), [r, 0.2, 0.7]), 1.1)
+    @test cs ≈ ad rtol=100 * eps()
 end
 
 # `N` and `B` almost parallel. The inverse of `g♭` would lose the square of the condition number.
@@ -131,7 +147,7 @@ end
     F = DF(frame(BigFloat), big.(q))
     κ = cond(Float64.(F))
     @test κ > 1 / δ
-    @test g♯(frame(T), q)≈inv(F' * F) rtol=10 * κ * eps(T)
+    @test g♯(frame(T), q)≈inv(transpose(F) * F) rtol=10 * κ * eps(T)
 end
 
 @testset "types, inference and allocations, $T" for T in (Float32, Float64)

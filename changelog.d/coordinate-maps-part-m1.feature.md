@@ -9,5 +9,7 @@
   `to_cartesian` and `DF`. With `ForwardDiff` loaded, `GeometricBase.interface_violations(map, points)`
   compares the tangents with the derivative of the position.
 - **A manual and a mathematical description** of the maps, the field periods and the interpolation.
-- **Julia 1.13 or newer is required.** `FunctionSpacesBase` comes from its repository through `[sources]`
-  until it is registered.
+- **Julia 1.13 or newer is required.** The test suite runs unguarded zero-allocation tests under
+  `Pkg.test()`, which inherits `--check-bounds=auto` from Julia 1.13 (Julia 1.12 forces
+  `--check-bounds=yes`). `FunctionSpacesBase` comes from its repository through `[sources]` until it
+  is registered.

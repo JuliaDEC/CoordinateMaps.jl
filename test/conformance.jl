@@ -59,7 +59,8 @@ summary_of(found) = [(v.f, v.kind) for v in found]
 end
 
 @testset "kinds of points" begin
-    for q in ([1, 0, 2], Real[1, 0.5, 2], SVector(1.0f0, 0.5f0, 2.0f0))
+    for q in ([1, 0, 2], Real[1, 0.5, 2], Real[1.0f0, 0, 2],
+        Real[UInt64(1), Int64(-1), Int64(0)], SVector(1.0f0, 0.5f0, 2.0f0))
         @test isempty(interface_violations(Cylindrical(), [q]))
         @test !isempty(interface_violations(Faulty{(3, -1.0)}(), [q]))
     end

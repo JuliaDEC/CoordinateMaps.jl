@@ -63,7 +63,7 @@ The metric ``\\mathrm{DF}^⊤ \\mathrm{DF}``, the matrix of the scalar products 
 """
 function g♭(map::AbstractReferenceMap, data, q¹, q²)
     F = DF(map, data, q¹, q²)
-    return F' * F
+    return transpose(F) * F
 end
 
 """
@@ -76,7 +76,7 @@ no error is thrown.
 """
 function g♯(map::AbstractReferenceMap, data, q¹, q²)
     F̄ = inv(DF(map, data, q¹, q²))
-    return F̄ * F̄'
+    return F̄ * transpose(F̄)
 end
 
 to_cartesian(map::AbstractReferenceMap, q::AbstractVector) = at_point(to_cartesian, map, q)

@@ -7,7 +7,9 @@ function map_violations(jacobian, map::AbstractReferenceMap, points)
     isempty(points) && throw(ArgumentError("interface_violations needs at least one point"))
     found = Violation[]
     for q in points
-        x = SVector{3}(float.(promote(coordinates(q)...)))
+        coords = coordinates(q)
+        T = float(promote_type(typeof.(coords)...))
+        x = SVector{3, T}(coords)
         append!(found, map_violations_at(jacobian, map, x))
     end
     return found

@@ -68,7 +68,7 @@ struct GFrame{T <: AbstractFloat} <: AbstractReferenceMap
             [hcat(SVector{3, T}(view(axis, :, j)), SVector{3, T}(view(N, :, j)),
                  SVector{3, T}(view(B, :, j))) for j in 1:(nfp * n)],
             n,
-            :)
+            Int(nfp))
         sizes = SVector{3, T}(map(V -> maximum(abs, V), (axis, N, B)))
 
         frames = turned_back(samples, angles, 1)
@@ -134,8 +134,12 @@ function at(map::GFrame{T}, ζ) where {T}
     return Q * U, Q′ * U + Q * U′
 end
 
-to_cartesian(::GFrame, (W, _), q¹, q²) = W * SVector(true, q¹, q²)
+function to_cartesian(::GFrame, (W, _), q¹, q²)
+    T = promote_type(eltype(W), typeof(q¹), typeof(q²))
+    return W * SVector{3, T}(one(T), q¹, q²)
+end
 
 function DF(::GFrame, (W, W′), q¹, q²)
-    return hcat(W[:, 2], W[:, 3], W′ * SVector(true, q¹, q²))
+    T = promote_type(eltype(W′), typeof(q¹), typeof(q²))
+    return hcat(W[:, 2], W[:, 3], W′ * SVector{3, T}(one(T), q¹, q²))
 end
