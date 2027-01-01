@@ -107,7 +107,7 @@ end
         @test (violation.f, violation.kind) == (f, :type)
         @test occursin(type, violation.detail)
     end
-    # A wrong type does not stop the comparison with the derivative.
+    # A position that is a `Vector` does not stop the comparison with the derivative.
     @test summary_of(interface_violations(Faulty{:both}(), q)) ==
           [(:to_cartesian, :type), (:DF, :derivative)]
 end

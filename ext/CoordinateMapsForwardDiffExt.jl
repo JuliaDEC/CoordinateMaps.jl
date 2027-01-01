@@ -17,9 +17,9 @@ gives an empty vector. Each entry has the fields `f`, `kind` and `detail`:
 - `kind = :type`: the position is no static vector of length 3 (`f` is `:to_cartesian`), or the matrix is
   no static matrix of size 3 × 3 (`f` is `:DF`).
 
-The derivative is not compared at a point where the position or the matrix has the wrong size, or
-where the indices of the matrix do not start at 1. Without a point, the function throws an
-`ArgumentError`.
+The derivative is not compared at a point where the position is no vector of length 3, where the
+tangents are no matrix of size 3 × 3, or where the indices of the matrix do not start at 1. Without a
+point, the function throws an `ArgumentError`.
 """
 function GeometricBase.interface_violations(map::AbstractReferenceMap, points)
     return CoordinateMaps.map_violations(ForwardDiff.jacobian, map, points)

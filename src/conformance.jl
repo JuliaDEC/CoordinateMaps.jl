@@ -24,7 +24,7 @@ function map_violations_at(jacobian, map, x)
     F isa StaticMatrix{3, 3} || push!(found,
         (; f = :DF, kind = :type,
             detail = "the matrix at $x is a $(typeof(F)), not a static matrix of size (3, 3)"))
-    # A wrong size, or a matrix whose indices do not start at 1, leaves nothing to compare.
+    # Only a vector of length 3 and a 3 × 3 matrix with indices from 1 can be compared.
     comparable = y isa AbstractVector && length(y) == 3 &&
                  F isa AbstractMatrix && axes(F) == (1:3, 1:3)
     comparable || return found
