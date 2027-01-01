@@ -30,9 +30,10 @@ determinant 1, and ``R^⊤R = I``. Therefore
 J(ζ + a) = J(ζ), \qquad g^♭(ζ + a) = \mathrm{DF}^⊤R^⊤R\,\mathrm{DF} = g^♭(ζ),
 ```
 
-and an integral of such quantities over one turn is ``N_p`` times the integral over one period. The note
-proves this for the composed map, in `prop:periods`. For ``N_p > 1`` the position itself does not have
-the period ``a``, except on the ``z`` axis.
+and an integral of such quantities over one turn is ``N_p`` times the integral over one period. The
+note that [Frames, Jacobians and metrics](frames.md) names, which is not public, proves this for the
+composed map, in `prop:periods`. For ``N_p > 1`` the position itself does not have the period ``a``,
+except on the ``z`` axis.
 
 ## The turning frame
 

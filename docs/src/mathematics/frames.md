@@ -2,7 +2,8 @@
 
 This page belongs to [`AbstractReferenceMap`](@ref) and its functions, and to the three maps. Labels
 such as `prop:frame` name the same statement in the note *Three-dimensional MHD equilibria with nested
-surfaces: definitions and derivations*, which this page follows.
+surfaces: definitions and derivations*, which this page follows. The note is not public, and the
+derivations on this page do not need it.
 
 ## Setting
 

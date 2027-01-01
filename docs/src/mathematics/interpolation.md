@@ -1,8 +1,8 @@
 # Interpolation in the turning frame
 
 This page belongs to the constructor of [`GFrame`](@ref) and to its method of
-[`at`](@ref CoordinateMaps.at). The note that the other pages follow has no statement on this
-interpolation, so this page derives it.
+[`at`](@ref CoordinateMaps.at). The note that the other pages follow, which is not public,
+has no statement on this interpolation, so this page derives it.
 
 ## The problem
 
